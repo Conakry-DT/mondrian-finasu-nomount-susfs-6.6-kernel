@@ -13,7 +13,7 @@
 ---
 
 > [!NOTE]
-> **This repository is a complete, self-contained AOSP GKI `6.6.164` kernel tree for `mondrian`**, built on top of **Keosh's PenguinOS v17.1 (Android 17, Vanilla, Kernel 6.6 — build date `2026-12-13`)** stock boot baseline (`penguin66_ikcfg` + `9,404` stock vendor/KMI symbol CRCs):
+> **This repository is a complete, self-contained AOSP GKI `6.6.164` kernel tree for `mondrian`**, built on top of **[Keosh's](https://github.com/keosh1) PenguinOS v17.1 (Android 17, Vanilla, Kernel 6.6 — build date `2026-12-13`)** stock boot baseline (`penguin66_ikcfg` + `9,404` stock vendor/KMI symbol CRCs):
 >
 > - **FinaSU Fork — [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU)** *(important: this build uses the **`lsfqxd2006`** fork, **not** upstream `LyraVoid/FinaSU`)* — integrated in `drivers/kernelsu/` at commit [`9adcdccc`](https://github.com/lsfqxd2006/FinaSU/commit/9adcdccc69e29ac4d5a6792e6e1453688af6f924) (`v2.1.0`, build `33553`; kernel driver identical to `9ff4f794` / `v2.0.6`). Built with **SUSFS inline hooks** (`CONFIG_KSU_HOOK_SUSFS_INLINE=y`, `CONFIG_KSU_HOOK_TRACEPOINT=n`) and a **dual-signature guard** (`ensure_dual_sig.py`: `0x02e7` local release slot + `0x29c` upstream FinaSU slot). Use the matching **`FinaSU-Fork_v2.1.0_33553-release.apk`** attached in Releases.
 > - **SUSFS v2.4.0** from **[`simonpunk/susfs4ksu`](https://gitlab.com/simonpunk/susfs4ksu)** (`0834560`): `SUS_PATH`, `SUS_MOUNT`, `SUS_KSTAT`, `SPOOF_UNAME`, `SPOOF_CMDLINE_OR_BOOTCONFIG`, `OPEN_REDIRECT`, `SUS_MAP`, `HIDE_KSU_SUSFS_SYMBOLS`, and `PRIORITY_UID_FILTER`.
@@ -29,7 +29,7 @@
 | Component | Current |
 |:--|:--|
 | **Kernel** | `6.6.164-android15-8-4k` (AOSP `android15-6.6-lts` · `807d8c34a74fa`) |
-| **ROM Baseline** | **Keosh's PenguinOS v17.1 A17 Vanilla (Kernel 6.6 · `2026-12-13`)** |
+| **ROM Baseline** | **[Keosh's](https://github.com/keosh1) PenguinOS v17.1 A17 Vanilla (Kernel 6.6 · `2026-12-13`)** |
 | **Root (Fork)** | **[`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU)** · `v2.1.0` (`33553`, [`9adcdccc`](https://github.com/lsfqxd2006/FinaSU/commit/9adcdccc69e29ac4d5a6792e6e1453688af6f924)) |
 | **Manager APK** | `FinaSU-Fork_v2.1.0_33553-release.apk` (attached in Releases) |
 | **Hook Backend** | SUSFS Inline (`KSU_HOOK_SUSFS_INLINE=y`, `KSU_HOOK_TRACEPOINT=n`) |
@@ -77,9 +77,10 @@ The build script applies `ensure_dual_sig.py`, configures `penguin66_ikcfg` with
 
 ## Credits
 
-- **Keosh** — PenguinOS v17.1 (`2026-12-13`) `6.6` ROM & stock boot baseline
+- **[Keosh (`keosh1`)](https://github.com/keosh1)** — PenguinOS v17.1 (`2026-12-13`) `6.6` ROM & stock boot baseline
 - **[`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU)** (fork used here) & **[KernelSU](https://github.com/tiann/KernelSU)**
 - **[`simonpunk/susfs4ksu`](https://gitlab.com/simonpunk/susfs4ksu)** — SUSFS v2.4.0
 - **[`maxsteeel/nomount`](https://github.com/maxsteeel/nomount)** — NoMount v2.4.0
 - Layout inspiration: [Equinox FinaSU Edition](https://github.com/nanairo8890/Equinox-Kernel-sm8450-FinaSU-Edition)
 - Licensed under **GPLv2**.
+
