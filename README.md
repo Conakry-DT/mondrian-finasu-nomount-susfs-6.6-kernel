@@ -60,7 +60,7 @@
 
 1. Download the latest AnyKernel3 `.zip`, matching `FinaSU-Fork_*.apk`, and `SHA256SUMS.txt` from **[Releases](../../releases)**.
 2. Verify the SHA-256 checksum.
-3. Boot into recovery (e.g. **OrangeFox**) and flash the `.zip` directly (automatically detects active `_a` / `_b` slot).
+3. Boot into recovery (original ROM AOSP recovery recommended) and flash the `.zip` directly (automatically detects active `_a` / `_b` slot).
 4. Reboot and install/update the matching **FinaSU Fork** manager APK.
 
 ---
