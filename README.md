@@ -6,7 +6,7 @@
 
 **POCO F5 Pro / Redmi K60** · `mondrian` · Snapdragon 8+ Gen 1 · **PenguinOS 17.1 (A17 · 2026-12-13)**
 
-**Maintainer:** [compicat](https://github.com/compicat) · **[Download releases](../../releases)**
+**Maintainer:** [Conakry-DT](https://github.com/Conakry-DT) · **[Download releases](../../releases)**
 
 </div>
 
