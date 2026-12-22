@@ -2,6 +2,24 @@
 
 All notable kernel releases for **POCO F5 Pro (`mondrian`) — GKI 6.6.164** (based on **Keosh's PenguinOS v17.1 A17 Vanilla · `2026-12-13`**).
 
+## [v6.6.164-finasu-v2.1.1-33555] — 2026-12-22
+
+- **Base:** Keosh's PenguinOS v17.1 A17 Vanilla (`2026-12-13`) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)
+- **FinaSU Fork:** [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU) updated to latest CI `v2.1.1` (`33555`, [`214166b5`](https://github.com/lsfqxd2006/FinaSU/commit/214166b5)) — restores upstream `CHECK_FASTBOOTD` / `UID_POLICY` ioctl numbers in `uapi/supercall.h`
+- **Manager APK:** `FinaSU-Fork_v2.1.1_33555-release.apk` (dual-signature guard `0x02e7` + `0x29c`, FolkZygisk + Sui + `ksud 2.1.1` bundled)
+- **NoMount:** synced at latest CI [`cd1cc93`](https://github.com/maxsteeel/nomount/commit/cd1cc931bafe07aafa42a5836fcaef0175a9d05a) (`#148` tmpfs direct path exclusion, no metamodule required)
+- **SUSFS:** intentionally kept on the latest working CI commit [`0834560`](https://gitlab.com/simonpunk/susfs4ksu/-/commit/0834560) (`v2.4.0`, inline hooks, `KSU_HOOK_TRACEPOINT=n`). The newer upstream CI commit `5391c3b` unconditionally sets both `fake->flags |= PF_EXITING` and `fake->sighand = NULL` in `disable_seccomp()`, bypassing FinaSU's `NEED_BACKPORT_COMPAT` (`has_call_to_spin_lock`) guard and causing an immediate kernel NULL pointer dereference (`spin_lock_irq(&tsk->sighand->siglock)`) in `seccomp_filter_release()` on `android15-6.6` upon the first non-root `su` request after unlock. Keeping `0834560` preserves full stability with zero missing kernel-side SUSFS features.
+- **KMI & On-Device Verification:** `9,404 / 9,404` stock PenguinOS 17.1 CRCs verified (`0` mismatch, `0` missing); boot, unlock, root grants, and `ksud 2.1.1 (uapi: 7)` verified on `mondrian`.
+- **AnyKernel3:** `anykernel.sh` banner text synced to `v2.1.1 (214166b5)` / `0834560` / `cd1cc93`.
+
+### SHA256
+```
+76efcee2764ca8b70cd5aef4764325fb8393e250bd1ee2fdad5d9789a7dd3aa3  PenguinOS-6.6.164-FinaSU-v2.1.1-33555-214166b5-SUSFS-v2.4.0-0834560-NoMount-cd1cc93-mondrian.zip
+adbaef0bec1e31fe22f2a219181eec873c0c4d403b64e041a9b91aef29de8d51  FinaSU-Fork_v2.1.1_33555-release.apk
+```
+
+---
+
 ## [v6.6.164-finasu-v2.1.0-33553] — 2026-12-20
 
 - **Base:** Keosh's PenguinOS v17.1 A17 Vanilla (`2026-12-13`) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)
