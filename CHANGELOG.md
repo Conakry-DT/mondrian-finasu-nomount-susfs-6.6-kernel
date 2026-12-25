@@ -2,6 +2,26 @@
 
 All notable kernel releases for **POCO F5 Pro (`mondrian`) — GKI 6.6.164** (based on **Keosh's PenguinOS v17.1 A17 Vanilla · `2026-12-13`**).
 
+## [v6.6.164-finasu-v2.2.0-33565] — 2026-12-25
+
+- **Base:** Keosh's PenguinOS v17.1 A17 Vanilla (`2026-12-13`) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)
+- **FinaSU Fork:** [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU) updated to latest CI `v2.2.0` (`33565`, [`50e15691`](https://github.com/lsfqxd2006/FinaSU/commit/50e15691)) — adds independent path hiding with SUSFS priority (`d98db124`), path UID filtering (`00294f5b`), kernel-version-based `MO=` selection (`e46eba62`), Sui stability backports (`9e479e6c`), `ksud` startup/SUSFS kstat mount retry fixes (`2d821835`, `feaa74ea`), and manager in-app updates (`96196ea6`)
+- **Manager APK:** `FinaSU-Fork_v2.2.0_33565-release.apk` (multi-signature guard `0x02e7` + `0x29c` + `0x02cc`, FolkZygisk + Sui + `ksud 2.2.0` bundled; direct upgrade over `v2.1.1 / 33555`)
+- **NoMount:** synced at latest CI [`cd1cc93`](https://github.com/maxsteeel/nomount/commit/cd1cc931bafe07aafa42a5836fcaef0175a9d05a) (`#148` tmpfs direct path exclusion, no metamodule required)
+- **SUSFS:** intentionally kept on the latest working CI commit [`0834560`](https://gitlab.com/simonpunk/susfs4ksu/-/commit/0834560) (`v2.4.0`, inline hooks, `KSU_HOOK_TRACEPOINT=n`). Upstream commit `5391c3b` — still unchanged in latest CI `07b2a14` (`2026-12-24`) — unconditionally sets `fake->flags |= PF_EXITING` and `fake->sighand = NULL` in `disable_seccomp()`, causing an immediate NULL pointer dereference in `seccomp_filter_release()` on `android15-6.6`.
+- **Kernel Compatibility Fixes:**
+  - `drivers/kernelsu/feature/path_hide.c`: adapted `ph_preserved_dirent_filter()` to SUSFS `0834560` ABI (1-arg `susfs_is_inode_sus_path(inode)` signature & guarded absent `susfs_is_fuse_dirent_sus_path`)
+  - `drivers/interconnect/internal.h`: `#ifdef __GENKSYMS__` compatibility guard (Clang 18 vs stock Clang 23.1.7, `7` `icc_*` CRCs)
+- **KMI Verification:** `9,404 / 9,404` stock PenguinOS 17.1 CRCs verified (`0` mismatch, `0` missing).
+
+### SHA256
+```
+cde2fbccf830bd81732ce51478d0a49f7b6fe82f10ddd586483d66f09d479bf9  PenguinOS-6.6.164-FinaSU-v2.2.0-33565-50e15691-SUSFS-v2.4.0-0834560-NoMount-cd1cc93-mondrian.zip
+9bf50c6be17554ba8f9c4455292ce1c4cbdf3f45d362c1821ff3bbea6a07324f  FinaSU-Fork_v2.2.0_33565-release.apk
+```
+
+---
+
 ## [v6.6.164-finasu-v2.1.1-33555] — 2026-12-22
 
 - **Base:** Keosh's PenguinOS v17.1 A17 Vanilla (`2026-12-13`) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)
