@@ -2,6 +2,28 @@
 
 All notable kernel releases for **POCO F5 Pro (`mondrian`) — GKI 6.6.164** (based on **Keosh's PenguinOS v17.1 A17 Vanilla · `2026-12-13`**).
 
+## [v6.6.164-finasu-v2.2.1-33572] — 2026-12-28
+
+- **Base:** Keosh's PenguinOS v17.1 A17 Vanilla (`2026-12-13`) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)
+- **FinaSU Fork:** [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU) updated to latest release `v2.2.1` (`33572`, [`40d8b99a`](https://github.com/lsfqxd2006/FinaSU/commit/40d8b99a)) — parses context and access once in SELinux hide (`1da3052f`), restores locking when opening the SELinux status file (`2a9ffa36`), recognizes NekoZygisk (`4cf2a460`), and fixes WebUI insets/large callback payloads/bridge lifetime (`f9e4dc97`, `c5e9229b`, `fd6589d0`)
+- **Manager APK:** `FinaSU-Fork_v2.2.1_33572-release.apk` (triple-signature guard `0x02e8` new + `0x02e7` legacy `v2.2.0` + `0x29c` upstream, FolkZygisk + Sui + `ksud 2.2.1` bundled)
+- **NoMount:** synced to latest `dev` CI [`d3eb2c9a`](https://github.com/maxsteeel/nomount/commit/d3eb2c9a) (`17` commits ahead of `cd1cc93`: `#147` fresh virtual size/seek, `#150` boot version log, `#151` readdir dedupe, `#153` UID gating/readdir lifetime fixes, per-file readdir cursor cookies, `#154` bloom-skip child lookup)
+- **SUSFS:** intentionally kept on the latest working CI commit [`0834560`](https://gitlab.com/simonpunk/susfs4ksu/-/commit/0834560) (`v2.4.0`, inline hooks, `KSU_HOOK_TRACEPOINT=n`). Upstream CI `07b2a144` (`2026-12-24`) still carries the `5391c3b` `fake->flags |= PF_EXITING; fake->sighand = NULL;` regression in `disable_seccomp()`, causing an immediate NULL pointer dereference in `seccomp_filter_release()` on `android15-6.6`.
+- **Kernel Compatibility Fixes:**
+  - `drivers/kernelsu/feature/path_hide.c`: SUSFS `0834560` 1-arg `susfs_is_inode_sus_path(inode)` ABI guard preserved
+  - `drivers/interconnect/internal.h`: `#ifdef __GENKSYMS__` compatibility guard (Clang 18 vs stock Clang 23.1.7, `7` `icc_*` CRCs)
+- **KMI & On-Device Verification:** `9,404 / 9,404` stock PenguinOS 17.1 CRCs verified (`0` mismatch, `0` missing); booted and confirmed working on `mondrian`.
+
+> Note: The previous `0x02e7` local keystore was replaced by a new release keystore (`0x02e8`). Because `0x02e8`, `0x02e7`, and `0x29c` are all trusted in `apk_sign.c`, existing `v2.2.0` manager installs keep root immediately after flashing the AK3 zip. Moving to `FinaSU-Fork_v2.2.1_33572-release.apk` is a one-time clean reinstall (backup allowlist → uninstall `v2.2.0` → install `v2.2.1` → restore allowlist).
+
+### SHA256
+```
+45ef4f8033438209f5d004c99b52725aff8e9613ea686e202acca7e2e56f7f82  PenguinOS-6.6.164-FinaSU-v2.2.1-33572-40d8b99a-SUSFS-v2.4.0-0834560-NoMount-d3eb2c9a-mondrian.zip
+3bb7fcc16d8a195a72960a3c871d942eab48d568f9660b5675e169cbf2c8a35c  FinaSU-Fork_v2.2.1_33572-release.apk
+```
+
+---
+
 ## [v6.6.164-finasu-v2.2.0-33565] — 2026-12-25
 
 - **Base:** Keosh's PenguinOS v17.1 A17 Vanilla (`2026-12-13`) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)
