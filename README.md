@@ -4,7 +4,7 @@
 
 # Mondrian 6.6 GKI — FinaSU + SUSFS + NoMount
 
-**POCO F5 Pro / Redmi K60** · `mondrian` · Snapdragon 8+ Gen 1 · **PenguinOS 17.1 (A17 · 2026-12-13)**
+**POCO F5 Pro / Redmi K60** · `mondrian` · Snapdragon 8+ Gen 1 · **PenguinOS 17.1 / 17.1.1 (A17 · `2026-12-13` & `2026-12-26`)**
 
 **Maintainer:** [Conakry-DT](https://github.com/Conakry-DT) · **[Download releases](../../releases)**
 
@@ -13,14 +13,14 @@
 ---
 
 > [!NOTE]
-> **This repository is a complete, self-contained AOSP GKI `6.6.164` kernel tree for `mondrian`**, built on top of **[Keosh's](https://github.com/keosh1) PenguinOS v17.1 (Android 17, Vanilla, Kernel 6.6 — build date `2026-12-13`)** stock boot baseline (`penguin66_ikcfg` + `9,404` stock vendor/KMI symbol CRCs):
+> **This repository is a complete, self-contained AOSP GKI `6.6.164` kernel tree for `mondrian`**, built on top of **[Keosh's](https://github.com/keosh1) PenguinOS v17.1 (`2026-12-13`) & v17.1.1 (`2026-12-26`) (Android 17, Vanilla, Kernel 6.6)** stock boot baseline (`penguin66_ikcfg` + `9,404` stock vendor/KMI symbol CRCs; v17.1.1 retains the identical `6.6.164` `gbd2d34bf0208` stock kernel & KMI):
 >
 > - **FinaSU Fork — [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU)** *(important: this build uses the **`lsfqxd2006`** fork, **not** upstream `LyraVoid/FinaSU`)* — integrated in `drivers/kernelsu/` at commit [`40d8b99a`](https://github.com/lsfqxd2006/FinaSU/commit/40d8b99a) (`v2.2.1`, build `33572`, with `feature/path_hide.c` adapted to the SUSFS `0834560` 1-arg ABI). Built with **SUSFS inline hooks** (`CONFIG_KSU_HOOK_SUSFS_INLINE=y`, `CONFIG_KSU_HOOK_TRACEPOINT=n`) and a **triple-signature guard** (`ensure_dual_sig.py`: `0x02e8` new local release slot + `0x02e7` legacy `v2.2.0` slot + `0x29c` upstream FinaSU slot). Use the matching **`FinaSU-Fork_v2.2.1_33572-release.apk`** attached in Releases.
 > - **SUSFS v2.4.0** from **[`simonpunk/susfs4ksu`](https://gitlab.com/simonpunk/susfs4ksu)** ([`0834560`](https://gitlab.com/simonpunk/susfs4ksu/-/commit/0834560), intentionally pinned before broken `5391c3b` / `07b2a14` `seccomp_filter_release` regression on 6.6): `SUS_PATH`, `SUS_MOUNT`, `SUS_KSTAT`, `SPOOF_UNAME`, `SPOOF_CMDLINE_OR_BOOTCONFIG`, `OPEN_REDIRECT`, `SUS_MAP`, `HIDE_KSU_SUSFS_SYMBOLS`, and `PRIORITY_UID_FILTER`.
 > - **NoMount v2.4.0** from **[`maxsteeel/nomount`](https://github.com/maxsteeel/nomount)** built in (`fs/nomount/`) at `dev` CI commit [`d3eb2c9a`](https://github.com/maxsteeel/nomount/commit/d3eb2c9a) (`17` commits ahead of `cd1cc93`, includes `#154` bloom-skip child lookup and per-file readdir cursor cookies), enabling kernel-native module mounting without a separate metamodule.
-> - **Clang 18 / Clang 23.1.7 KMI CRC Compatibility:** Stock PenguinOS 17.1 ships a kernel built with **Clang 23.1.7** (`CONFIG_CC_HAS_COUNTED_BY=y`). A targeted `#ifdef __GENKSYMS__` guard in `drivers/interconnect/internal.h` keeps all **7 `icc_*` symbol CRCs** identical when compiled with AOSP Clang 18 (`r510928`), verified **`9,404 / 9,404` matched** against stock CRCs before packaging.
+> - **Clang 18 / Clang 23.1.7 KMI CRC Compatibility:** Stock PenguinOS 17.1 / 17.1.1 ships a kernel built with **Clang 23.1.7** (`CONFIG_CC_HAS_COUNTED_BY=y`). A targeted `#ifdef __GENKSYMS__` guard in `drivers/interconnect/internal.h` keeps all **7 `icc_*` symbol CRCs** identical when compiled with AOSP Clang 18 (`r510928`), verified **`9,404 / 9,404` matched** against stock CRCs before packaging.
 >
-> This is **not** based on Equinox (5.10). It starts directly from Keosh's PenguinOS 17.1 `6.6` stock boot baseline and AOSP `android15-6.6-lts`.
+> This is **not** based on Equinox (5.10). It starts directly from Keosh's PenguinOS 17.1 / 17.1.1 `6.6` stock boot baseline and AOSP `android15-6.6-lts`.
 
 ---
 
@@ -29,7 +29,7 @@
 | Component | Current |
 |:--|:--|
 | **Kernel** | `6.6.164-android15-8-4k` (AOSP `android15-6.6-lts` · `807d8c34a74fa`) |
-| **ROM Baseline** | **[Keosh's](https://github.com/keosh1) PenguinOS v17.1 A17 Vanilla (Kernel 6.6 · `2026-12-13`)** |
+| **ROM Compatibility** | **[Keosh's](https://github.com/keosh1) PenguinOS v17.1 (`2026-12-13`) & v17.1.1 (`2026-12-26`) A17 Vanilla (Kernel 6.6)** |
 | **Root (Fork)** | **[`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU)** · `v2.2.1` (`33572`, [`40d8b99a`](https://github.com/lsfqxd2006/FinaSU/commit/40d8b99a)) |
 | **Manager APK** | `FinaSU-Fork_v2.2.1_33572-release.apk` (attached in Releases) |
 | **Hook Backend** | SUSFS Inline (`KSU_HOOK_SUSFS_INLINE=y`, `KSU_HOOK_TRACEPOINT=n`) |
@@ -58,9 +58,9 @@
 > [!WARNING]
 > Always back up your current `boot` partition first. **Do not** flash raw ramdisk-less images on `mondrian`.
 
-1. Download the latest AnyKernel3 `.zip`, matching `FinaSU-Fork_*.apk`, and `SHA256SUMS.txt` from **[Releases](../../releases)**.
-2. Verify the SHA-256 checksum.
-3. Boot into recovery (original ROM AOSP recovery recommended) and flash the `.zip` directly (automatically detects active `_a` / `_b` slot).
+1. Download the latest AnyKernel3 `.zip` and matching `FinaSU-Fork_*.apk` from **[Releases](../../releases)**.
+2. Verify the SHA-256 checksums listed in the release notes.
+3. Boot into recovery (original ROM AOSP recovery or OrangeFox `R12.0_2-Beta` recommended) and flash the `.zip` directly (automatically detects active `_a` / `_b` slot).
 4. Reboot and install/update the matching **FinaSU Fork** manager APK.
 
 ---
@@ -77,7 +77,7 @@ The build script applies `ensure_dual_sig.py`, configures `penguin66_ikcfg` with
 
 ## Credits
 
-- **[Keosh (`keosh1`)](https://github.com/keosh1)** — PenguinOS v17.1 (`2026-12-13`) `6.6` ROM & stock boot baseline
+- **[Keosh (`keosh1`)](https://github.com/keosh1)** — PenguinOS v17.1 / v17.1.1 (`2026-12-13` & `2026-12-26`) `6.6` ROM & stock boot baseline
 - **[`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU)** (fork used here) & **[KernelSU](https://github.com/tiann/KernelSU)**
 - **[`simonpunk/susfs4ksu`](https://gitlab.com/simonpunk/susfs4ksu)** — SUSFS v2.4.0
 - **[`maxsteeel/nomount`](https://github.com/maxsteeel/nomount)** — NoMount v2.4.0
