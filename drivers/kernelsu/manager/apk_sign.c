@@ -51,6 +51,7 @@ typedef struct {
 
 static apk_sign_key_t apk_sign_keys[] = {
     { FINASU_TRUSTED_SIZE, FINASU_TRUSTED_HASH, APK_SIGN_FLAG_TRUSTED, "FinaSU" },
+    { 0x02e8, "0aa5c2faca52ee14b103f1955e1500cb1041b0faf65da828e2c25e4a75ee4707", APK_SIGN_FLAG_TRUSTED, "FinaSU-Legacy-v221" },
     { 0x02e7, "6cda8ccf5a45d45697f9149dc387a53d47c06485c225e5a001bab85e5463787b", APK_SIGN_FLAG_TRUSTED, "FinaSU-Legacy-v220" },
     { 0x29c, "224ad6f3436123ed79588192cba9c8892a93bf9b89c8f734413e02afc627174a", APK_SIGN_FLAG_TRUSTED, "FinaSU-Upstream" },
 #if (KSU_PRESET_MANAGER_MASK & 0x01)

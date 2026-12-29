@@ -7,9 +7,9 @@ OUT="$HOME/kernel-6.6/out"
 mkdir -p "$OUT"
 cd "$SRC"
 
-# === Permanent FinaSU Dual-Signature Guard (0x02e8 + 0x29c) ===
-export KSU_EXPECTED_SIZE2="${KSU_EXPECTED_SIZE2:-0x02e8}"
-export KSU_EXPECTED_HASH2="${KSU_EXPECTED_HASH2:-0aa5c2faca52ee14b103f1955e1500cb1041b0faf65da828e2c25e4a75ee4707}"
+# === Permanent FinaSU Quad-Signature Guard (0x0377 + 0x02e8 + 0x02e7 + 0x29c) ===
+export KSU_EXPECTED_SIZE2="${KSU_EXPECTED_SIZE2:-0x0377}"
+export KSU_EXPECTED_HASH2="${KSU_EXPECTED_HASH2:-d6d2bc48d107a283a7e93cc1a7e439e87b023452c299f07ea731e3ba52074653}"
 export KSU_SECOND_SIGNATURE_RELEASE="${KSU_SECOND_SIGNATURE_RELEASE:-1}"
 python3 "$HOME/kernel-6.6/ensure_dual_sig.py"
 

@@ -2,6 +2,28 @@
 
 All notable kernel releases for **POCO F5 Pro (`mondrian`) — GKI 6.6.164** (compatible with **Keosh's PenguinOS v17.1 · `2026-12-13` & v17.1.1 · `2026-12-26` A17 Vanilla**).
 
+## [v6.6.164-finasu-v2.2.2-33578] — 2026-12-29
+
+- **Base & ROM Compatibility:** Keosh's PenguinOS v17.1 (`2026-12-13`) & **v17.1.1 (`2026-12-26`)** A17 Vanilla (both ship the identical `6.6.164` `gbd2d34bf0208` stock kernel & KMI) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)
+- **FinaSU Fork:** [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU) updated to `v2.2.2` + latest `master` (`33578`, [`9606bf9f`](https://github.com/lsfqxd2006/FinaSU/commit/9606bf9f)) — preserves original SELinux callbacks across hook rollback (`76c9fb69`), exposes verified Zygisk state to module installers (`28f435b1`), syncs filesystems during soft reboot (`1f797ed8`), enforces `0755` on top-level module directories (`e7d38072`), and updates manager `HomeGridLayout` (`9606bf9f`)
+- **Manager APK:** `FinaSU-Fork_v2.2.2_33578-release.apk` (quad-signature guard `0x0377` new permanent release key + `0x02e8` legacy `v2.2.1` + `0x02e7` legacy `v2.2.0` + `0x29c` upstream, FolkZygisk + Sui + `ksud 2.2.2` bundled)
+- **NoMount:** synced to latest `dev` CI **`v2.4.1`** ([`76dd5490`](https://github.com/maxsteeel/nomount/commit/76dd5490), includes `f7884985` immutable superblock stat from virtual inode, no metamodule required)
+- **SUSFS:** kernel-side synced to latest CI **`7717325`** ([`94986ea8`](https://gitlab.com/simonpunk/susfs4ksu/-/commit/94986ea8), adds `READ_ONCE`/`WRITE_ONCE` concurrency guard in `security/selinux/selinuxfs.c`; `fs/susfs.c` and headers unchanged from `0834560`). Upstream `10_enable_susfs_for_ksu.patch` still carries the `5391c3b` `sighand=NULL` regression on 6.6, which does **not** affect FinaSU because FinaSU preserves its own runtime `NEED_BACKPORT_COMPAT` (`has_call_to_spin_lock`) check in `drivers/kernelsu/policy/app_profile.c`.
+- **Kernel Compatibility Fixes:**
+  - `drivers/kernelsu/feature/path_hide.c`: SUSFS 1-arg `susfs_is_inode_sus_path(inode)` ABI guard preserved
+  - `drivers/interconnect/internal.h`: `#ifdef __GENKSYMS__` compatibility guard (Clang 18 vs stock Clang 23.1.7, `7` `icc_*` CRCs)
+- **KMI & On-Device Verification:** `9,404 / 9,404` stock CRCs verified (`0` mismatch, `0` missing); booted and confirmed working on `mondrian` running **PenguinOS v17.1.1 (`2026-12-26`)** (`388` modules loaded, `ksud 2.2.2 (uapi: 7)`, SUSFS `v2.4.0` builtin, NoMount `v2.4.1` active).
+
+> Note: A new permanent release keystore (`0x0377`) was provisioned and backed up across local + cloud storage. Because `0x0377`, `0x02e8` (`v2.2.1`), `0x02e7` (`v2.2.0`), and `0x29c` (upstream) are all trusted in `apk_sign.c`, existing `v2.2.1` manager installs keep root immediately after flashing the AK3 zip. Moving to `FinaSU-Fork_v2.2.2_33578-release.apk` is a one-time clean reinstall (backup allowlist → uninstall `v2.2.1` → install `v2.2.2` → restore allowlist); subsequent releases signed with `0x0377` will upgrade directly in place.
+
+### SHA256
+```
+a9316b08e1f1703699b066e0c532519b5f9279e5ef57663028d9026210f9d4d7  PenguinOS-6.6.164-FinaSU-v2.2.2-33578-9606bf9f-SUSFS-v2.4.0-7717325-NoMount-v2.4.1-76dd5490-mondrian.zip
+5119e854b56fa015a93ea6d37ce1071c24037334eeba325eea4a0b6280ba9f20  FinaSU-Fork_v2.2.2_33578-release.apk
+```
+
+---
+
 ## [v6.6.164-finasu-v2.2.1-33572] — 2026-12-28
 
 - **Base & ROM Compatibility:** Keosh's PenguinOS v17.1 (`2026-12-13`) & **v17.1.1 (`2026-12-26`)** A17 Vanilla (both ship the identical `6.6.164` `gbd2d34bf0208` stock kernel & KMI) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)
