@@ -2,6 +2,26 @@
 
 All notable kernel releases for **POCO F5 Pro (`mondrian`) — GKI 6.6.164** (compatible with **Keosh's PenguinOS v17.1 · `2026-12-13` & v17.1.1 · `2026-12-26` A17 Vanilla**).
 
+## [v6.6.164-finasu-v2.2.3-33587] — 2026-12-30
+
+- **Base & ROM Compatibility:** Keosh's PenguinOS v17.1 (`2026-12-13`) & **v17.1.1 (`2026-12-26`)** A17 Vanilla (both ship the identical `6.6.164` `gbd2d34bf0208` stock kernel & KMI) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)
+- **FinaSU Fork:** [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU) updated to [`v2.2.3`](https://github.com/lsfqxd2006/FinaSU/releases/tag/v2.2.3) (`33587`, [`7c743969`](https://github.com/lsfqxd2006/FinaSU/commit/7c743969)) — excludes conflicting path-hiding backend when SUSFS `sus_path` is enabled (`d844aed8`, `#128`), adds `ksud` NoMount v24 multipage transfer support (`4f50b546`), opt-in automatic safe mode after two incomplete boots (`856774bd`), advanced boot patch install options (`385da21c`), and COUI top app bar custom font support (`b044a462`)
+- **Manager APK:** `FinaSU-Fork_v2.2.3_33587-release.apk` (quad-signature guard `0x0377` permanent release key + `0x02e8` legacy `v2.2.1` + `0x02e7` legacy `v2.2.0` + `0x29c` upstream, FolkZygisk + Sui + `ksud 2.2.3` bundled — upgrades directly in place over `v2.2.2-33578`)
+- **NoMount:** synced to latest `dev` CI **`v24`** ([`cba19ac9`](https://github.com/maxsteeel/nomount/commit/cba19ac9), `18` commits ahead of `76dd5490`: reduced dentry revalidation & lookup hot-path overhead, skip readdir proxy for non-matching UIDs, direct open precomputation, backing ACL/flags forwarding, locked redirected readdir, refreshed virtual inode stat, and `Makefile` `NM_HAS_KSTAT_ATTRIBUTES*` checks)
+- **SUSFS:** kernel-side remains on latest CI **`7717325`** ([`94986ea8`](https://gitlab.com/simonpunk/susfs4ksu/-/commit/94986ea8) `READ_ONCE`/`WRITE_ONCE` concurrency guard in `security/selinux/selinuxfs.c`, inline hooks, `KSU_HOOK_TRACEPOINT=n`). Upstream `10_enable_susfs_for_ksu.patch` still carries the `5391c3b` `sighand=NULL` regression on 6.6, which does **not** affect FinaSU because FinaSU preserves its own safe `NEED_BACKPORT_COMPAT` (`has_call_to_spin_lock`) path.
+- **Kernel Compatibility Fixes:**
+  - `drivers/kernelsu/feature/path_hide.c`: now natively SUSFS-compatible upstream (`#128`)
+  - `drivers/interconnect/internal.h`: `#ifdef __GENKSYMS__` compatibility guard (Clang 18 vs stock Clang 23.1.7, `7` `icc_*` CRCs)
+- **KMI & On-Device Verification:** `9,404 / 9,404` stock CRCs verified (`0` mismatch, `0` missing); booted and confirmed working on `mondrian` running **PenguinOS v17.1.1 (`2026-12-26`)**.
+
+### SHA256
+```
+918420968fb46f1d9fa4dbe103c5db86b99b08e453af4900f073f3deb6b0ced4  PenguinOS-6.6.164-FinaSU-v2.2.3-33587-7c743969-SUSFS-v2.4.0-7717325-NoMount-dev-cba19ac9-mondrian.zip
+4032cef6368e9034b0238e164ac7d3aec8b6df0234f3a1b34fd3da99079ca32f  FinaSU-Fork_v2.2.3_33587-release.apk
+```
+
+---
+
 ## [v6.6.164-finasu-v2.2.2-33578] — 2026-12-29
 
 - **Base & ROM Compatibility:** Keosh's PenguinOS v17.1 (`2026-12-13`) & **v17.1.1 (`2026-12-26`)** A17 Vanilla (both ship the identical `6.6.164` `gbd2d34bf0208` stock kernel & KMI) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)

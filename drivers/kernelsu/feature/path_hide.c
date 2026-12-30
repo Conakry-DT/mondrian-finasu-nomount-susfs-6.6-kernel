@@ -34,10 +34,6 @@
 #include <linux/version.h>
 #include <asm/unistd.h>
 
-#ifdef CONFIG_KSU_SUSFS_SUS_PATH
-extern bool susfs_is_inode_sus_path(struct inode *inode);
-#endif
-
 #include "hook/lsm_hook.h"
 #include "hook/patch_memory.h"
 #include "hook/syscall_hook.h"
@@ -48,7 +44,7 @@ extern bool susfs_is_inode_sus_path(struct inode *inode);
 #include "ksu.h"
 #include "util.h"
 
-#if defined(__aarch64__)
+#if defined(__aarch64__) && !defined(CONFIG_KSU_SUSFS_SUS_PATH)
 
 #ifndef fd_file
 #define fd_file(fd) ((fd).file)
@@ -922,25 +918,6 @@ static bool ph_emit_dirent(struct ph_dirent_ctx *dctx, const char *name, int nam
     return true;
 }
 
-static bool ph_preserved_dirent_filter(struct file *dir, u64 ino)
-{
-#ifdef CONFIG_KSU_SUSFS_SUS_PATH
-    struct super_block *sb = file_inode(dir)->i_sb;
-    struct inode *inode = ilookup(sb, ino);
-    bool hidden;
-
-    if (!inode)
-        return false;
-    hidden = susfs_is_inode_sus_path(inode);
-    iput(inode);
-    return hidden;
-#else
-    (void)dir;
-    (void)ino;
-    return false;
-#endif
-}
-
 static bool ph_filldir_continue(struct ph_dirent_ctx *dctx, const char *name, int name_len, loff_t offset, u64 ino,
                                 unsigned int d_type)
 {
@@ -950,8 +927,6 @@ static bool ph_filldir_continue(struct ph_dirent_ctx *dctx, const char *name, in
     }
     if (dctx->prev_reclen && signal_pending(current))
         return false;
-    if (ph_preserved_dirent_filter(dctx->dir, ino))
-        return true;
     if (ph_rule_matches_set(dctx->set, dctx->dir, name, name_len, ino))
         return true;
     return ph_emit_dirent(dctx, name, name_len, offset, ino, d_type);

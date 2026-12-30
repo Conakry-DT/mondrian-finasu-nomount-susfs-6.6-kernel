@@ -15,9 +15,9 @@
 > [!NOTE]
 > **This repository is a complete, self-contained AOSP GKI `6.6.164` kernel tree for `mondrian`**, built on top of **[Keosh's](https://github.com/keosh1) PenguinOS v17.1 (`2026-12-13`) & v17.1.1 (`2026-12-26`) (Android 17, Vanilla, Kernel 6.6)** stock boot baseline (`penguin66_ikcfg` + `9,404` stock vendor/KMI symbol CRCs; v17.1.1 retains the identical `6.6.164` `gbd2d34bf0208` stock kernel & KMI):
 >
-> - **FinaSU Fork — [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU)** *(important: this build uses the **`lsfqxd2006`** fork, **not** upstream `LyraVoid/FinaSU`)* — integrated in `drivers/kernelsu/` at commit [`9606bf9f`](https://github.com/lsfqxd2006/FinaSU/commit/9606bf9f) (`v2.2.2`, build `33578`, with `feature/path_hide.c` adapted to the SUSFS 1-arg ABI). Built with **SUSFS inline hooks** (`CONFIG_KSU_HOOK_SUSFS_INLINE=y`, `CONFIG_KSU_HOOK_TRACEPOINT=n`) and a **quad-signature guard** (`ensure_dual_sig.py`: `0x0377` new local release slot + `0x02e8` legacy `v2.2.1` + `0x02e7` legacy `v2.2.0` + `0x29c` upstream FinaSU slot). Use the matching **`FinaSU-Fork_v2.2.2_33578-release.apk`** attached in Releases.
+> - **FinaSU Fork — [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU)** *(important: this build uses the **`lsfqxd2006`** fork, **not** upstream `LyraVoid/FinaSU`)* — integrated in `drivers/kernelsu/` at release [`v2.2.3`](https://github.com/lsfqxd2006/FinaSU/releases/tag/v2.2.3) (`33587`, [`7c743969`](https://github.com/lsfqxd2006/FinaSU/commit/7c743969), with upstream `#128` `path_hide.c` SUSFS compatibility and `ksud` NoMount v24 multipage support). Built with **SUSFS inline hooks** (`CONFIG_KSU_HOOK_SUSFS_INLINE=y`, `CONFIG_KSU_HOOK_TRACEPOINT=n`) and a **quad-signature guard** (`ensure_dual_sig.py`: `0x0377` new local release slot + `0x02e8` legacy `v2.2.1` + `0x02e7` legacy `v2.2.0` + `0x29c` upstream FinaSU slot). Use the matching **`FinaSU-Fork_v2.2.3_33587-release.apk`** attached in Releases.
 > - **SUSFS v2.4.0** from **[`simonpunk/susfs4ksu`](https://gitlab.com/simonpunk/susfs4ksu)** ([`7717325`](https://gitlab.com/simonpunk/susfs4ksu/-/commit/7717325) kernel-side sync including `94986ea8` `selinuxfs.c` `READ_ONCE`/`WRITE_ONCE` fix; FinaSU preserves its own safe `NEED_BACKPORT_COMPAT` `disable_seccomp()` check rather than upstream `10_enable_susfs_for_ksu.patch` `5391c3b`): `SUS_PATH`, `SUS_MOUNT`, `SUS_KSTAT`, `SPOOF_UNAME`, `SPOOF_CMDLINE_OR_BOOTCONFIG`, `OPEN_REDIRECT`, `SUS_MAP`, `HIDE_KSU_SUSFS_SYMBOLS`, and `PRIORITY_UID_FILTER`.
-> - **NoMount v2.4.1** from **[`maxsteeel/nomount`](https://github.com/maxsteeel/nomount)** built in (`fs/nomount/`) at `dev` CI commit [`76dd5490`](https://github.com/maxsteeel/nomount/commit/76dd5490) (includes `f7884985` immutable superblock stat from virtual inode), enabling kernel-native module mounting without a separate metamodule.
+> - **NoMount v24 (`dev` CI)** from **[`maxsteeel/nomount`](https://github.com/maxsteeel/nomount)** built in (`fs/nomount/`) at commit [`cba19ac9`](https://github.com/maxsteeel/nomount/commit/cba19ac9) (`18` VFS/lookup/readdir/ACL/dentry optimizations & fixes ahead of `76dd5490`, matched with FinaSU v2.2.3 `ksud` v24), enabling kernel-native module mounting without a separate metamodule.
 > - **Clang 18 / Clang 23.1.7 KMI CRC Compatibility:** Stock PenguinOS 17.1 / 17.1.1 ships a kernel built with **Clang 23.1.7** (`CONFIG_CC_HAS_COUNTED_BY=y`). A targeted `#ifdef __GENKSYMS__` guard in `drivers/interconnect/internal.h` keeps all **7 `icc_*` symbol CRCs** identical when compiled with AOSP Clang 18 (`r510928`), verified **`9,404 / 9,404` matched** against stock CRCs before packaging.
 >
 > This is **not** based on Equinox (5.10). It starts directly from Keosh's PenguinOS 17.1 / 17.1.1 `6.6` stock boot baseline and AOSP `android15-6.6-lts`.
@@ -30,11 +30,11 @@
 |:--|:--|
 | **Kernel** | `6.6.164-android15-8-4k` (AOSP `android15-6.6-lts` · `807d8c34a74fa`) |
 | **ROM Compatibility** | **[Keosh's](https://github.com/keosh1) PenguinOS v17.1 (`2026-12-13`) & v17.1.1 (`2026-12-26`) A17 Vanilla (Kernel 6.6)** |
-| **Root (Fork)** | **[`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU)** · `v2.2.2` (`33578`, [`9606bf9f`](https://github.com/lsfqxd2006/FinaSU/commit/9606bf9f)) |
-| **Manager APK** | `FinaSU-Fork_v2.2.2_33578-release.apk` (attached in Releases) |
+| **Root (Fork)** | **[`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU)** · `v2.2.3` (`33587`, [`7c743969`](https://github.com/lsfqxd2006/FinaSU/commit/7c743969)) |
+| **Manager APK** | `FinaSU-Fork_v2.2.3_33587-release.apk` (attached in Releases) |
 | **Hook Backend** | SUSFS Inline (`KSU_HOOK_SUSFS_INLINE=y`, `KSU_HOOK_TRACEPOINT=n`) |
 | **SUSFS** | `v2.4.0` ([`7717325`](https://gitlab.com/simonpunk/susfs4ksu/-/commit/7717325) kernel-side + FinaSU `NEED_BACKPORT_COMPAT`) |
-| **NoMount** | `v2.4.1` `dev` CI built in ([`76dd5490`](https://github.com/maxsteeel/nomount/commit/76dd5490)) |
+| **NoMount** | `v24` `dev` CI built in ([`cba19ac9`](https://github.com/maxsteeel/nomount/commit/cba19ac9)) |
 | **Toolchain** | AOSP Clang 18 (`clang-r510928`) · `LLVM=1 LLVM_IAS=1` |
 | **KMI Verification** | `9,404 / 9,404` CRCs matched (`0` mismatch, `0` missing) |
 | **Packaging** | AnyKernel3 (`mondrian` / `mondrianin`, A/B slot-aware) |
@@ -46,7 +46,7 @@
 | Group | Included |
 |:--|:--|
 | **Root & Hiding** | [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU) · SUSFS v2.4.0 inline hooks · `HIDE_KSU_SUSFS_SYMBOLS` · `PRIORITY_UID_FILTER` |
-| **Mounting** | Built-in [`maxsteeel/nomount`](https://github.com/maxsteeel/nomount) v2.4.1 (`fs/nomount/`) — no metamodule required |
+| **Mounting** | Built-in [`maxsteeel/nomount`](https://github.com/maxsteeel/nomount) v24 `dev` CI (`fs/nomount/`) — no metamodule required |
 | **KMI Safety** | `drivers/interconnect/internal.h` `__GENKSYMS__` guard · automated 9,404-symbol CRC check |
 | **Manager Trust** | Quad-signature guard (`ensure_dual_sig.py`: `0x0377` + `0x02e8` + `0x02e7` + `0x29c`) · **no keystores in repo** |
 | **Reproducibility** | Full self-contained Linux `6.6.164` source + `scripts/mondrian/` build tooling |
