@@ -2,6 +2,26 @@
 
 All notable kernel releases for **POCO F5 Pro (`mondrian`) — GKI 6.6.164** (compatible with **Keosh's PenguinOS v17.1 · `2026-12-13` & v17.1.1 · `2026-12-26` A17 Vanilla**).
 
+## [v6.6.164-finasu-v2.3.0-33607] — 2027-01-01
+
+- **Base & ROM Compatibility:** Keosh's PenguinOS v17.1 (`2026-12-13`) & **v17.1.1 (`2026-12-26`)** A17 Vanilla (both ship the identical `6.6.164` `gbd2d34bf0208` stock kernel & KMI) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)
+- **FinaSU Fork:** [`lsfqxd2006/FinaSU`](https://github.com/lsfqxd2006/FinaSU) updated to [`v2.3.0`](https://github.com/lsfqxd2006/FinaSU/releases/tag/v2.3.0) (`33607`, [`9da6ff6e`](https://github.com/lsfqxd2006/FinaSU/commit/9da6ff6e)) — fixes SELinux policy reads after rule updates (`ebd52ba0`), records Unix timestamps for sulog events (`357eeb0e`), recognizes KriZygisk as a Zygisk provider (`ba335cae`), fills missing install page translations (`59805bd4`), upstream legacy compatibility changes, and `HomeGridLayout.kt` update (`9da6ff6e`)
+- **Manager APK:** `FinaSU-Fork_v2.3.0_33607-release.apk` (quad-signature guard `0x0377` + `0x02e8` + `0x02e7` + `0x29c`, FolkZygisk + Sui + `ksud` bundled; upgrades directly in place over `v2.2.3-33587`)
+- **NoMount:** synced to latest `dev` CI **`v24`** ([`423ab609`](https://github.com/maxsteeel/nomount/commit/423ab609), `5` commits ahead of `cba19ac9`: retains RCU walk on backed virtual inodes `#162`, skips redundant add-rule invalidation, reduces rule batch & module walk overhead, retries only unresolved symlinks after rule flush)
+- **SUSFS:** `v2.4.0` synced to latest CI **`51df29b7`** (`fs/susfs.c` updated with [`aa6ebdc5`](https://gitlab.com/simonpunk/susfs4ksu/-/commit/aa6ebdc5) so root-allowed apps always see sus paths + `susfs_init()` syntax cleanup; `security/selinux/selinuxfs.c` retains `94986ea8` `READ_ONCE`/`WRITE_ONCE` guard).
+- **Kernel Compatibility Fixes:**
+  - `drivers/kernelsu/feature/path_hide.c`: upstream `#128` SUSFS `sus_path` guard
+  - `drivers/interconnect/internal.h`: `#ifdef __GENKSYMS__` compatibility guard (Clang 18 vs stock Clang 23.1.7, `7` `icc_*` CRCs)
+- **KMI & On-Device Verification:** `9,404 / 9,404` stock CRCs verified (`0` mismatch, `0` missing); booted and confirmed working on `mondrian` running **PenguinOS v17.1.1 (`2026-12-26`)**.
+
+### SHA256
+```
+3df0ad6b4ede80361cd84326369ce7d718957c36fecad87f48f92fbbf29661e2  PenguinOS-6.6.164-FinaSU-v2.3.0-33607-9da6ff6e-SUSFS-v2.4.0-51df29b7-NoMount-dev-423ab609-mondrian.zip
+b51ba39db69b0b282a531c75478a48726706fa784c218d99e480f7a30c1354bb  FinaSU-Fork_v2.3.0_33607-release.apk
+```
+
+---
+
 ## [v6.6.164-finasu-v2.2.3-33587] — 2026-12-30
 
 - **Base & ROM Compatibility:** Keosh's PenguinOS v17.1 (`2026-12-13`) & **v17.1.1 (`2026-12-26`)** A17 Vanilla (both ship the identical `6.6.164` `gbd2d34bf0208` stock kernel & KMI) · AOSP `android15-6.6-lts` (`6.6.164`, `807d8c34a74fa`)

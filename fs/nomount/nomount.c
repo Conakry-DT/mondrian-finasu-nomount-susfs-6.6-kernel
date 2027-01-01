@@ -224,7 +224,9 @@ static void nm_init_prealloc_inode(struct inode *inode, struct nm_inode_info *in
         inode->i_uid = r_inode->i_uid;
         inode->i_gid = r_inode->i_gid;
 #ifdef CONFIG_FS_POSIX_ACL
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)
         inode->i_acl = inode->i_default_acl = ACL_DONT_CACHE;
+#endif
 #endif
         inode->i_rdev = r_inode->i_rdev;
         if (S_ISLNK(r_inode->i_mode)) inode->i_link = r_inode->i_link;
@@ -416,7 +418,8 @@ static __always_inline int nm_revalidate_backing_child(struct inode *parent_inod
 
     if (!b_dir) return nm_drop_dentry(dentry, flags);
     backing_parent = pinfo->r_path.dentry;
-    if (READ_ONCE(backing_parent->d_flags) & (DCACHE_OP_HASH | DCACHE_OP_COMPARE))
+    if ((READ_ONCE(backing_parent->d_flags) & (DCACHE_OP_HASH | DCACHE_OP_COMPARE)) &&
+        !nm_backing_exact_names(b_dir))
         goto slow_lookup;
 
     if (flags & LOOKUP_RCU) mask |= MAY_NOT_BLOCK;
@@ -1442,12 +1445,19 @@ static struct posix_acl *nm_get_inode_acl(struct inode *inode, int type
 #endif
                                          )
 {
-    struct nm_inode_info *info;
+    struct nm_inode_info *info = READ_ONCE(inode->i_private);
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)
-    if (rcu) return ERR_PTR(-ECHILD);
+    if (rcu) {
+        struct inode *r = info ? READ_ONCE(info->r_inode) : NULL;
+        struct posix_acl *acl;
+
+        if (!r) return NULL;
+        acl = get_cached_acl_rcu(r, type);
+        if (!is_uncached_acl(acl)) return acl;
+        return IS_POSIXACL(r) ? ERR_PTR(-ECHILD) : NULL;
+    }
 #endif
-    info = inode->i_private;
     if (!info || !info->r_inode) return NULL;
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 2, 0)
     return get_inode_acl(info->r_inode, type);
@@ -2634,7 +2644,7 @@ static void nm_prepare_native_file(struct nm_node *node, struct nm_node *parent_
 }
 
 /** Virtual topology generation **/
-static int nm_generate_virtual_topology(struct nm_node *target, unsigned int uid)
+static int nm_generate_virtual_topology(struct nm_node *target, unsigned int uid, bool *dropped)
 {
     struct nm_node *anc, *child = target, *parent;
     struct hlist_node *h_tmp;
@@ -2668,8 +2678,10 @@ static int nm_generate_virtual_topology(struct nm_node *target, unsigned int uid
                 if (!parent->pinned_path.dentry) { err = -ENOENT; break; }
                 nm_prepare_native_file(child, parent, &parent->pinned_path, name);
                 if (!(err = nm_hijack_dir_ops(parent, d_backing_inode(parent->pinned_path.dentry))) &&
-                    !(err = nm_inject_child_locked(parent, child, name, name_len)))
+                    !(err = nm_inject_child_locked(parent, child, name, name_len))) {
                     nm_drop_child_dentry(parent->pinned_path.dentry, name, name_len);
+                    *dropped = true;
+                }
                 break;
             }
 
@@ -2689,8 +2701,10 @@ static int nm_generate_virtual_topology(struct nm_node *target, unsigned int uid
                 break;
             }
 
-            if (!(err = nm_inject_child_locked(parent, child, name, name_len)) && have_anchor)
+            if (!(err = nm_inject_child_locked(parent, child, name, name_len)) && have_anchor) {
                 nm_drop_child_dentry(anchor.dentry, name, name_len);
+                *dropped = true;
+            }
             if (have_anchor) path_put(&anchor);
             break;
         }
@@ -2743,6 +2757,7 @@ static int nm_generate_virtual_topology(struct nm_node *target, unsigned int uid
                     hash_add(nm_nodes_ht, &anchor->ht_node, anchor->path_hash);
                 }
                 nm_drop_child_dentry(path.dentry, name, name_len);
+                *dropped = true;
             }
             if (anchor && (!anchor_fresh || err)) nm_node_put(anchor);
             path_put(&path);
@@ -2803,7 +2818,7 @@ static int nm_add_rule_locked(const char *v_path, const char *r_path, u16 v_len,
     struct nm_node *node;
     struct nm_rule_array *old, *array;
     int pos = 0, count, new_count, err = 0, j = 0;
-    bool fresh, attach_parent, replace = false;
+    bool fresh, attach_parent, replace = false, dropped = false;
 
     if (READ_ONCE(nm_shutdown_released))
         return -ESHUTDOWN;
@@ -2877,7 +2892,7 @@ static int nm_add_rule_locked(const char *v_path, const char *r_path, u16 v_len,
 
     if (attach_parent) {
         rcu_assign_pointer(node->rules, array);
-        if ((err = nm_generate_virtual_topology(node, uid))) {
+        if ((err = nm_generate_virtual_topology(node, uid, &dropped))) {
             if (fresh) {
                 nm_delete_child_locked(node, false);
                 nm_retire_node_locked(node);
@@ -2892,7 +2907,8 @@ static int nm_add_rule_locked(const char *v_path, const char *r_path, u16 v_len,
         nm_publish_rules_locked(node, array, old);
     }
 
-    if (!attach_parent || !node->parent || rcu_dereference_protected(node->parent->rules, lockdep_is_held(&nm_mutex)) != &nm_virtual_parent_rules)
+    if (!attach_parent || (!dropped && (!node->parent ||
+        rcu_dereference_protected(node->parent->rules, lockdep_is_held(&nm_mutex)) != &nm_virtual_parent_rules)))
         nm_invalidate_cached_child(node->path, node->path_len);
     return 0;
 
